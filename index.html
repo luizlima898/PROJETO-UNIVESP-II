@@ -8,18 +8,18 @@
 
 <body id = "dados">
   <h2>Cadastro de Produto</h2>
-  <form id="formProduto">
+	<form id = "formProduto">
     <label>Nome: <input type="text" id="nome"></label><br><br>
     <label>Estoque: <input type="number" id="estoque"></label><br><br>
     <label>Local: <input type="text" id="local"></label><br><br>
-    <button type="submit">Cadastrar</button>
-	<button onclick = "clearTable()">Limpar</button>
-  </form>
-
-  <p id="resposta"></p>
-
+    <button onclick="cadastrar()">Cadastrar</button>
+	
+	</form>
+	<p id="resposta"></p>
+	<button onclick="reloadPage()">Omitir Dados</button>
   <script>
   //Código Javascript para inserir produtos no estoque
+ function cadastrar(){
     document.getElementById("formProduto").addEventListener("submit", async function(event) {
       event.preventDefault();
 
@@ -38,44 +38,28 @@
            estoque: estoque,
             local: local
           })
+		  
         });
 
         const result = await response.json();
-        document.getElementById("resposta").innerText = result.mensagem;
+		document.getElementById("resposta").innerText = result.mensagem;
+		alert("Dados inseridos com sucesso");
+		
       } catch (error) {
         document.getElementById("resposta").innerText = "Erro: " + error;
       }
     });
+	}
   </script>
-  <script>
-	// Código para atualizar a página automaticamente e limpar as caixas de textos
-	function clearTable() {
-    location.reload();
-}
-document.getElementById("reloadPage").addEventListener("click", reloadPage);
-
-  </script> 
+ 
+ 
 		
-<h2> Pesquisar Produtos</h2>		
+<h2> Pesquisar Produtos</h2>	
+
 <input type="text" id="campoBusca" placeholder="Digite o produto...">
 <button onclick="pesquisar()">Pesquisar</button>
-<button onclick="pesquisarTabela()">Pesquisar Tabela</button>
 <button onclick="reloadPage()">Omitir</button>
 <div id="resultados"></div>
-<table id="tabela_pesquisa">
-        <thead id = "headone">
-            <tr>
-                <th>Código</th>
-                <th>Nome</th>
-                <th>Estoque</th>
-                <th>Local</th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- Os dados da tabela serão preenchidos aqui dinamicamente -->
-        </tbody>
-    </table>
-
 <script>
 //Codigo para retirar da tabela uma pesquisa e imprimir em uma lista
 function pesquisar() {
@@ -113,24 +97,22 @@ function pesquisar() {
 <script>
 //O mesmo intuito acima, mas para colocar os dados em uma tabela de pesquisa por nome
 function pesquisarTabela() {
-	let termo = document.getElementById("campoBusca").value;
-        let resposta = fetch(`/pesquisar?termo=${encodeURIComponent(termo)}`);
-		let dados = resposta.json();
-		let tbody = document.querySelector("tabela_pequisa");
-		tbody.innerHTML = ""; //limpa todos os dados anteriores
-		if (dados.length === 0){tbody.innerHTML = "<tr><td colspan = '4' > Nenhum resultado encontrado</td></tr>";
-		} else {
-			dados.forEach(item => {
-				let linha = '<tr>
-				<td>${item.codigo}</td>
-				<td>${item.nome}</td>
-				<td>${item.estoque}</td>
-				<td>${item.local}</td>
-				</tr>';
-				tbody.innerHTML += linha;
-                       });
-               }
-				
+let termo = document.getElementById("campoBusca").value;
+	fetch(`/pesquisar?termo=${encodeURIComponent(termo)}`) // Faz uma solicitação GET para o servidor
+                .then(response => response.json())
+                .then(data => {
+                    const tabela = document.getElementById('tabela_pesquisa').getElementsByTagName('tbody')[0];
+                    tabela.innerHTML = ''; // Limpa os dados anteriores
+                    data.forEach(linha => {
+                        const novaLinha = tabela.insertRow(); // Cria uma nova linha
+                        linha.forEach(celula => {
+                            const novaCelula = novaLinha.insertCell(); // Cria uma nova célula
+                            novaCelula.textContent = celula; // Insere o conteúdo na célula
+                        });
+                   })
+                
+                .catch(error => console.error('Erro ao buscar os dados:', error));  
+				});
         }
 
 </script>
@@ -184,37 +166,6 @@ document.getElementById("reloadPage").addEventListener("click", reloadPage);
 
 	</script> 
   
-  <h2>Atualização de dados</h2>
-  <label>Código:<input type="number" id="codigo" placeholder = "Código do produto"></label>
-  <label>Nome:<input type="text" id="nome" placeholder="Novo nome">
-  <label>Estoque: <input type="number" id="estoque" placeholder="Novo estoque"></label>
-  <label>Local: <input type="text" id="local" placeholder="Novo local"></label><br><br>
-  <button onclick="atualizar()">Atualizar</button>
-  <button onclick="deletar(1, this)">Excluir</button>
-  <script>
-    function atualizar() {
-      const id_registro = document.getElementById("codigo").value;
-      const novo_nome = document.getElementById("nome").value;
-	  const novo_estoque = document.getElementById("estoque").value;
-      const novo_local = document.getElementById("local").value;
-
-      fetch("/atualizar", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ id_registro: codigo, novo_nome: nome, novo_estoque: estoque, novo_local:local })
-      })
-      .then(res => res.json())
-      .then(data => {
-        alert(data.mensagem);
-      })
-      .catch(err => {
-        alert("Erro: " + err);
-      });
-    }
-  </script>
-
-</body>
+ </body>
 </html>
 
