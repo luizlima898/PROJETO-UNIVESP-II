@@ -81,36 +81,9 @@ def get_data():
         cursor.close()
         conn.close()
                
-@app.route('/atualizar', methods=['POST'])
-def atualizar():
-    db_config = {
-        'user': 'root',
-        'password': 'mavinga898',
-        'host': 'localhost',
-        'database': 'estoque',
-}
-    try:
-        # Dados recebidos do HTML (via fetch ou formulário)
-        dados = request.get_json()
-        id_registro = dados.get("codigo")
-        novo_nome = dados.get("nome")
-        novo_estoque = dados.get("estoque")
-        novo_local = dados.get("local")
 
-        conn = mysql.connector.connect(**db_config)
-        cursor = conn.cursor()
 
-        sql = "UPDATE estoque SET nome = %s, estoque = %s, local = %s WHERE codigo = %s"
-        cursor.execute(sql, (id_registro, novo_nome, novo_estoque, novo_local))
-        conn.commit()
 
-        cursor.close()
-        conn.close()
-
-        return jsonify({"status": "ok", "mensagem": "Registro atualizado com sucesso!"})
-    except Exception as e:
-        return jsonify({"status": "erro", "mensagem": str(e)})
-        
         
 if __name__ == '__main__':
     app.run(debug=True)
