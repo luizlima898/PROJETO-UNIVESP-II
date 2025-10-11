@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Pesquisa de Fornecedores</title>
+	<link rel="stylesheet" href="static/style.css">
+</head>	
+
+<body id = "dados">
+	<nav id = "navega">
+	<a id = "nava" href="empresa">Dados da Empresa</a>
+	<a id = "nava" href="clientes">Dados dos Clientes</a>
+	<a id = "nava" href="/">Dados dos Produtos</a>
+	<a id = "nava" href="sair">Sair</a>
+	</nav>
+	<h2>Cadastro de Fornecedores</h2>
+	<form id = "formFornecedor">
+    <label>Nome: <input type="text" id="nome"></label><br><br>
+    <label>Telefone: <input type="text" id="tel"></label><br><br>
+    <label>E-mail: <input type="text" id="email"></label><br><br>
+    <button onclick="cadastrar()">Cadastrar</button>
+	</form>
+	<p id="resposta"></p>
+	<button onclick="reloadPage()">Omitir Dados</button>
+	<script>
+  //Código Javascript para inserir produtos no estoque
+ function cadastrar(){
+    document.getElementById("formFornecedor").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const nome = document.getElementById("nome").value;
+      const telefone = document.getElementById("tel").value;
+      const email = document.getElementById("email").value;
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/inserirfornecedor", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            nome: nome,
+          telefone: telefone,
+            email: email
+          })
+		  
+        });
+
+        const result = await response.json();
+		document.getElementById("resposta").innerText = result.mensagem;
+		alert("Dados inseridos com sucesso");
+		
+      } catch (error) {
+        document.getElementById("resposta").innerText = "Erro: " + error;
+      }
+    });
+	}
+  </script>
+  <h2>Lista de Fornecedores</h2>
+  <ul id="listaClientes"></ul>
+<button onclick="fetchDados()">Exibir Lista</button>
+	<button onclick="reloadPage()">Omitir Dados</button>
+	
+    <table id="tabela-dados">
+        <thead id = "headone">
+            <tr>
+                <th>Código</th>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>E-mail</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Os dados da tabela serão preenchidos aqui dinamicamente -->
+        </tbody>
+    </table>
+
+ <script>
+	//Codigo para apresentar numa tabela todos os dados existentes
+        function fetchDados() {
+            fetch('/get-datafornecedor') // Faz uma solicitação GET para o servidor
+                .then(response => response.json())
+                .then(data => {
+                    const tabela = document.getElementById('tabela-dados').getElementsByTagName('tbody')[0];
+                    tabela.innerHTML = ''; // Limpa os dados anteriores
+                    data.forEach(linha => {
+                        const novaLinha = tabela.insertRow(); // Cria uma nova linha
+                        linha.forEach(celula => {
+                            const novaCelula = novaLinha.insertCell(); // Cria uma nova célula
+                            novaCelula.textContent = celula; // Insere o conteúdo na célula
+                        });
+                    });
+                })
+                .catch(error => console.error('Erro ao buscar os dados:', error));
+        }
+</script>
+<script>
+	// Código para atualizar a página automaticamente
+	function reloadPage() {
+    location.reload();
+}
+document.getElementById("reloadPage").addEventListener("click", reloadPage);
+</script>  
+<h2> Pesquisar Fornecedores</h2>	
+
+<input type="text" id="campoBusca" placeholder="Digite o produto...">
+<button onclick="pesquisar()">Pesquisar</button>
+<button onclick="reloadPage()">Omitir</button>
+<div id="resultados"></div>
+<script>
+//Codigo para retirar da tabela uma pesquisa e imprimir em uma lista
+function pesquisar() {
+    let termo = document.getElementById("campoBusca").value;
+
+    fetch(`/pesquisarfornecedor?termo=${encodeURIComponent(termo)}`)
+        .then(response => response.json()) // <- agora tratamos JSON
+        .then(data => {
+            let container = document.getElementById("resultados");
+            container.innerHTML = ""; // limpa resultados anteriores
+
+            if (data.produtos.length === 0) {
+                container.innerHTML = "<p>Nenhum produto encontrado.</p>";
+                return;
+            }
+
+            // Cria lista de produtos
+            let lista = document.createElement("ul");
+            data.produtos.forEach(produto => {
+                let item = document.createElement("li");
+                // supondo que sua tabela tenha colunas 'codigo', 'nome',  'quantidade', local
+                item.textContent = `Código: ${produto.id} - Nome: ${produto.nome} - Telefone: ${produto.telefone} - E-mail: ${produto.email}`;
+                lista.appendChild(item);
+				
+            });
+            container.appendChild(lista);
+			
+        })
+        .catch(error => {
+            console.error("Erro na pesquisa:", error);
+        });
+}
+</script>
+</body>
+</html>

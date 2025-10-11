@@ -36,3 +36,17 @@ td, th {
 	text-align: center;
 
 }
+
+#navega{
+	background-color: #555;
+	padding: 10 px;
+	text-align: center;
+}
+
+#nava{
+	color: white;
+	text-decoration: none;
+	margin: 0 15px;
+	font-size: 18px;
+	font-family: Arial, sans-serif;
+}
